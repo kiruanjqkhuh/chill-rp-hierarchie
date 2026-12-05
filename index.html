@@ -1,9 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CHILL RP - Staff officiel</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b1220;color:#f1f5f9;font-family:Arial,sans-serif}
@@ -14,7 +16,8 @@ nav{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:18px}
 button{background:#173b59;color:white;border:1px solid #39739a;border-radius:8px;padding:11px 15px;cursor:pointer;margin:3px}
 button:hover{background:#28628b}
 main{max-width:950px;margin:auto;padding:15px}
-.page{display:none}.page.active{display:block}
+.page{display:none}
+.page.active{display:block}
 .card{background:#151f30;border:1px solid #2b3c52;border-radius:12px;padding:17px;margin:12px 0}
 h2{color:#74caff}
 input,select,textarea{width:100%;padding:12px;margin:8px 0 15px;background:#0c1726;color:white;border:1px solid #344b63;border-radius:8px}
@@ -29,6 +32,7 @@ label{font-size:14px;color:#cbd5e1}
 footer{text-align:center;padding:30px;color:#8192a8;font-size:12px}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -41,7 +45,7 @@ footer{text-align:center;padding:30px;color:#8192a8;font-size:12px}
 <button onclick="showPage('home')">🏠 Accueil</button>
 <button onclick="showPage('staff')">🏆 Hiérarchie</button>
 <button onclick="showPage('apply')">📝 Candidature</button>
-<button onclick="showPage('owner')">👑 Espace OWNER</button>
+<button onclick="accessOwner()">👑 Espace OWNER</button>
 </nav>
 
 <main>
@@ -53,6 +57,7 @@ footer{text-align:center;padding:30px;color:#8192a8;font-size:12px}
 <button onclick="showPage('apply')">Rejoindre le staff</button>
 <button onclick="showPage('staff')">Voir la hiérarchie</button>
 </div>
+
 <div class="card">
 <h2>Notre équipe</h2>
 <p>15 grades officiels et 30 places maximum par grade.</p>
@@ -67,25 +72,35 @@ footer{text-align:center;padding:30px;color:#8192a8;font-size:12px}
 <section id="apply" class="page">
 <div class="card">
 <h2>📝 Candidature CHILL RP</h2>
+
 <form id="application">
 <label>Pseudo Roblox</label>
 <input id="appName" required maxlength="30">
+
 <label>Âge</label>
 <input id="appAge" type="number" min="13" max="99" required>
+
 <label>Pourquoi veux-tu rejoindre le staff ?</label>
 <textarea id="appReason" required maxlength="1500"></textarea>
+
 <label>As-tu déjà été membre d'un staff ?</label>
 <textarea id="appExperience" maxlength="1000"></textarea>
+
 <button type="submit">Envoyer ma candidature</button>
 </form>
+
 <p id="appResult" class="notice"></p>
 </div>
 </section>
 
 <section id="owner" class="page">
+
 <div class="card">
 <h2>👑 Espace OWNER</h2>
-<p class="notice">Attention : cette version est une démonstration locale. Le panneau OWNER n'est pas encore sécurisé par un compte personnel. Les données restent sur ce navigateur.</p>
+<p class="notice">Espace réservé au propriétaire de CHILL RP.</p>
+
+<button class="danger" onclick="logoutOwner()">🔒 Se déconnecter</button>
+
 <div class="row">
 <button onclick="showOwnerTab('applications')">📩 Candidatures</button>
 <button onclick="showOwnerTab('members')">👥 Membres</button>
@@ -99,19 +114,26 @@ footer{text-align:center;padding:30px;color:#8192a8;font-size:12px}
 
 <div id="membersTab" style="display:none">
 <h2>👥 Gestion des membres</h2>
+
 <div class="card">
 <h3>Ajouter un membre</h3>
+
 <form id="memberForm">
 <label>Pseudo Roblox</label>
 <input id="memberName" required maxlength="30">
+
 <label>Grade</label>
 <select id="memberRole"></select>
+
 <button type="submit">Ajouter au staff</button>
 </form>
+
 <p id="memberMessage" class="notice"></p>
 </div>
+
 <div id="adminRanks"></div>
 </div>
+
 </section>
 
 </main>
@@ -119,7 +141,11 @@ footer{text-align:center;padding:30px;color:#8192a8;font-size:12px}
 <footer>CHILL RP © 2026 • Emergency Hamburg</footer>
 
 <script>
-const roles=[
+
+const OWNER_CODE = "EbZ4jKoM";
+let ownerConnected = false;
+
+const roles = [
 "Fondateur",
 "Fondateur adjoint",
 "CO Fondateur",
@@ -137,13 +163,19 @@ const roles=[
 "Helper"
 ];
 
-const icons=["👑","💎","⭐","📜","🛡️","🔰","🌐","🔷","⚙️","🔧","🏅","🔨","🛠️","🔰","🆘"];
+const icons = [
+"👑","💎","⭐","📜","🛡️",
+"🔰","🌐","🔷","⚙️","🔧",
+"🏅","🔨","🛠️","🔰","🆘"
+];
 
 function load(key){
 try{
 const value=JSON.parse(localStorage.getItem(key)||"[]");
 return Array.isArray(value)?value:[];
-}catch(e){return [];}
+}catch(e){
+return [];
+}
 }
 
 let members=load("chillrp_staff_members_v2");
@@ -154,24 +186,78 @@ localStorage.setItem("chillrp_staff_members_v2",JSON.stringify(members));
 localStorage.setItem("chillrp_applications_v2",JSON.stringify(applications));
 }
 
-function el(tag,cls="",value=""){
-const e=document.createElement(tag);
-if(cls)e.className=cls;
-if(value!==undefined)e.textContent=value;
-return e;
+// ACCÈS OWNER
+
+function accessOwner(){
+
+if(ownerConnected){
+showPage("owner");
+return;
 }
 
+const code=prompt("🔐 CHILL RP - Entrez le code OWNER :");
+
+if(code===null)return;
+
+if(code===OWNER_CODE){
+
+ownerConnected=true;
+showPage("owner");
+showOwnerTab("applications");
+alert("✅ Bienvenue dans l'espace OWNER !");
+
+}else{
+
+alert("❌ CODE INCORRECT ! Accès refusé.");
+}
+
+}
+
+function logoutOwner(){
+ownerConnected=false;
+showPage("home");
+alert("🔒 Déconnexion OWNER réussie.");
+}
+
+// NAVIGATION
+
 function showPage(id){
-document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+
+if(id==="owner" && !ownerConnected){
+alert("🔒 Accès réservé au OWNER !");
+return;
+}
+
+document.querySelectorAll(".page").forEach(p=>{
+p.classList.remove("active");
+});
+
 document.getElementById(id).classList.add("active");
+
 render();
 window.scrollTo(0,0);
 }
 
 function showOwnerTab(tab){
-document.getElementById("applicationsTab").style.display=tab==="applications"?"block":"none";
-document.getElementById("membersTab").style.display=tab==="members"?"block":"none";
+
+if(!ownerConnected)return;
+
+document.getElementById("applicationsTab").style.display=
+tab==="applications"?"block":"none";
+
+document.getElementById("membersTab").style.display=
+tab==="members"?"block":"none";
+
 render();
+}
+
+// OUTILS
+
+function el(tag,cls="",value=""){
+const e=document.createElement(tag);
+if(cls)e.className=cls;
+if(value!==undefined)e.textContent=value;
+return e;
 }
 
 function countRole(role){
@@ -180,6 +266,7 @@ return members.filter(m=>m.role===role).length;
 
 function addRoleOptions(select,selected=""){
 select.replaceChildren();
+
 roles.forEach(role=>{
 const option=el("option","",role);
 option.value=role;
@@ -188,76 +275,119 @@ select.append(option);
 });
 }
 
+// AFFICHAGE
+
 function render(){
 renderPublic();
+
+if(ownerConnected){
 renderMembers();
 renderApplications();
 }
+}
 
 function renderPublic(){
+
 const box=document.getElementById("publicRanks");
 box.replaceChildren();
 
 roles.forEach((role,i)=>{
+
 const card=el("div","card");
+
 card.append(el("h3","",icons[i]+" "+role));
 card.append(el("p","muted",countRole(role)+" / 30 membres"));
 
 const people=members.filter(m=>m.role===role);
-if(!people.length)card.append(el("p","muted","Aucun membre actuellement."));
-people.forEach(m=>card.append(el("div","member","👤 "+m.name)));
+
+if(!people.length){
+card.append(el("p","muted","Aucun membre actuellement."));
+}
+
+people.forEach(m=>{
+card.append(el("div","member","👤 "+m.name));
+});
+
 box.append(card);
+
 });
 }
 
+// GESTION DES MEMBRES
+
 function renderMembers(){
+
 const box=document.getElementById("adminRanks");
 const roleSelect=document.getElementById("memberRole");
+
 box.replaceChildren();
 addRoleOptions(roleSelect);
 
 roles.forEach((role,i)=>{
+
 const card=el("div","card");
+
 card.append(el("h3","",icons[i]+" "+role));
 card.append(el("p","muted",countRole(role)+" / 30 places"));
 
 const people=members.filter(m=>m.role===role);
-if(!people.length)card.append(el("p","muted","Aucun membre."));
+
+if(!people.length){
+card.append(el("p","muted","Aucun membre."));
+}
 
 people.forEach(m=>{
+
 const line=el("div","member");
+
 line.append(el("strong","",m.name));
 
 const select=el("select");
 addRoleOptions(select,m.role);
+
 select.addEventListener("change",()=>{
+
 if(select.value!==m.role && countRole(select.value)>=30){
 alert("Ce grade est complet !");
 select.value=m.role;
 return;
 }
+
 m.role=select.value;
 save();
 render();
+
 });
 
 const remove=el("button","danger","Supprimer");
+
 remove.addEventListener("click",()=>{
+
 if(confirm("Supprimer "+m.name+" ?")){
+
 members=members.filter(x=>x.id!==m.id);
 save();
 render();
+
 }
+
 });
 
 line.append(select,remove);
 card.append(line);
+
 });
+
 box.append(card);
+
 });
+
 }
 
+// GESTION DES CANDIDATURES
+
 function renderApplications(){
+
 const box=document.getElementById("applicationList");
 box.replaceChildren();
 
@@ -267,131 +397,171 @@ return;
 }
 
 applications.slice().reverse().forEach(app=>{
-const card=el("div","card");
-card.append(el("h3","", "Candidature : "+app.name));
 
-let statusText={
+const card=el("div","card");
+
+card.append(el("h3","","Candidature : "+app.name));
+
+const statusText={
 pending:"⏳ En attente",
 accepted:"✅ Acceptée",
 refused:"❌ Refusée"
 };
+
 card.append(el("p","muted",statusText[app.status]||"En attente"));
 
 const name=el("input");
 name.value=app.name;
 name.maxLength=30;
-name.setAttribute("aria-label","Pseudo Roblox");
-card.append(el("label","","Pseudo Roblox"));
-card.append(name);
+
+card.append(el("label","","Pseudo Roblox"),name);
 
 const age=el("input");
 age.type="number";
 age.value=app.age;
-age.setAttribute("aria-label","Âge");
-card.append(el("label","","Âge"));
-card.append(age);
+
+card.append(el("label","","Âge"),age);
 
 const reason=el("textarea");
 reason.value=app.reason;
 reason.maxLength=1500;
-card.append(el("label","","Motivations"));
-card.append(reason);
+
+card.append(el("label","","Motivations"),reason);
 
 const experience=el("textarea");
 experience.value=app.experience;
 experience.maxLength=1000;
-card.append(el("label","","Expérience"));
-card.append(experience);
+
+card.append(el("label","","Expérience"),experience);
 
 const comment=el("textarea");
 comment.value=app.comment||"";
 comment.placeholder="Commentaire privé du OWNER...";
-card.append(el("label","","Commentaire OWNER"));
-card.append(comment);
+
+card.append(el("label","","Commentaire OWNER"),comment);
 
 const saveButton=el("button","","💾 Enregistrer les corrections");
+
 saveButton.addEventListener("click",()=>{
+
 app.name=name.value.trim();
 app.age=age.value;
 app.reason=reason.value;
 app.experience=experience.value;
 app.comment=comment.value;
+
 save();
 renderApplications();
+
 alert("Candidature mise à jour !");
+
 });
+
 card.append(saveButton);
 
 const grade=el("select");
 addRoleOptions(grade,app.grade||"Helper");
-card.append(el("label","","Grade à attribuer en cas d'acceptation"));
-card.append(grade);
+
+card.append(el("label","","Grade à attribuer"),grade);
 
 const accept=el("button","success","✅ Accepter");
+
 accept.addEventListener("click",()=>{
+
 if(!app.name.trim()){
 alert("Le pseudo est obligatoire.");
 return;
 }
+
 if(app.status==="accepted"){
 alert("Cette candidature a déjà été acceptée.");
 return;
 }
+
 if(countRole(grade.value)>=30){
 alert("Ce grade est complet : 30 membres maximum.");
 return;
 }
+
 const existing=members.some(m=>m.applicationId===app.id);
+
 if(!existing){
+
 members.push({
 id:Date.now().toString()+Math.random(),
 name:app.name,
 role:grade.value,
 applicationId:app.id
 });
+
 }
+
 app.grade=grade.value;
 app.status="accepted";
+
 save();
 render();
+
 alert("Candidature acceptée ! "+app.name+" rejoint le staff.");
+
 });
 
 const refuse=el("button","danger","❌ Refuser");
+
 refuse.addEventListener("click",()=>{
+
 if(!confirm("Refuser la candidature de "+app.name+" ?"))return;
+
 app.status="refused";
 save();
 renderApplications();
+
 });
 
 const pending=el("button","","Remettre en attente");
+
 pending.addEventListener("click",()=>{
+
 app.status="pending";
 save();
 renderApplications();
+
 });
 
 const actions=el("div","row");
 actions.append(accept,refuse,pending);
+
 card.append(actions);
 
 const del=el("button","danger","Supprimer la candidature");
+
 del.addEventListener("click",()=>{
+
 if(confirm("Supprimer définitivement cette candidature ?")){
+
 applications=applications.filter(a=>a.id!==app.id);
 save();
 renderApplications();
-}
-});
-card.append(del);
-box.append(card);
-});
+
 }
 
+});
+
+card.append(del);
+box.append(card);
+
+});
+
+}
+
+// ENVOI CANDIDATURE
+
 document.getElementById("application").addEventListener("submit",e=>{
+
 e.preventDefault();
+
 const app={
+
 id:Date.now().toString()+Math.random(),
 name:document.getElementById("appName").value.trim(),
 age:document.getElementById("appAge").value,
@@ -399,34 +569,62 @@ reason:document.getElementById("appReason").value,
 experience:document.getElementById("appExperience").value,
 comment:"",
 status:"pending"
+
 };
 
 applications.push(app);
+
 save();
+
 e.target.reset();
-document.getElementById("appResult").textContent="Candidature enregistrée ! Merci. ❤️";
+
+document.getElementById("appResult").textContent=
+"Candidature enregistrée ! Merci. ❤️";
+
 });
 
+// AJOUT MEMBRE
+
 document.getElementById("memberForm").addEventListener("submit",e=>{
+
 e.preventDefault();
+
+if(!ownerConnected)return;
+
 const name=document.getElementById("memberName").value.trim();
 const role=document.getElementById("memberRole").value;
+
 if(!name)return;
 
 if(countRole(role)>=30){
-document.getElementById("memberMessage").textContent="Ce grade est complet !";
+
+document.getElementById("memberMessage").textContent=
+"Ce grade est complet !";
+
 return;
+
 }
 
-members.push({id:Date.now().toString()+Math.random(),name,role});
+members.push({
+id:Date.now().toString()+Math.random(),
+name,
+role
+});
+
 save();
+
 e.target.reset();
-document.getElementById("memberMessage").textContent=name+" a été ajouté !";
+
+document.getElementById("memberMessage").textContent=
+name+" a été ajouté !";
+
 render();
+
 });
 
 render();
+
 </script>
+
 </body>
 </html>
-
