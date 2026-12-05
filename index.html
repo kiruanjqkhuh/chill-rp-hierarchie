@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHILL RP - Staff officiel</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#f1f5f9;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#102b48,#172033);padding:35px 20px;text-align:center;border-bottom:1px solid #31516a}
+header h1{font-size:38px;margin:10px}
+header span{color:#61c6ff}
+nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:18px}
+button{background:#173b59;color:white;border:1px solid #39739a;border-radius:8px;padding:12px 17px;cursor:pointer}
+button:hover{background:#24577c}
+main{max-width:850px;margin:auto;padding:15px}
+h2{color:#74caff}
+.card{background:#151f30;border:1px solid #2b3c52;border-radius:12px;padding:17px;margin:12px 0}
+.rank{display:flex;align-items:center;gap:13px}
+.number{color:#76caff;font-weight:bold}
+.name{font-weight:bold;font-size:16px}
+small{color:#9eafc3}
+input,select,textarea{width:100%;padding:12px;margin:8px 0 15px;background:#0c1726;color:white;border:1px solid #344b63;border-radius:8px}
+textarea{min-height:100px}
+label{font-size:14px;color:#cbd5e1}
+.page{display:none}.page.active{display:block}
+footer{text-align:center;color:#8192a8;padding:30px;font-size:12px}
+.notice{color:#f5cf83;font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+<div>🚨 EMERGENCY HAMBURG • ROLEPLAY</div>
+<h1>CHILL <span>RP</span></h1>
+<p>PORTAIL OFFICIEL DU STAFF</p>
+</header>
+<nav>
+<button onclick="showPage('home')">Accueil</button>
+<button onclick="showPage('staff')">Hiérarchie</button>
+<button onclick="showPage('apply')">Rejoindre le staff</button>
+</nav>
+<main>
+<section id="home" class="page active">
+<div class="card">
+<h2>Bienvenue chez CHILL RP !</h2>
+<p>Bienvenue sur le portail officiel de notre équipe Emergency Hamburg.</p>
+<p>Retrouve ici notre hiérarchie et les informations pour rejoindre notre staff.</p>
+<button onclick="showPage('apply')">📝 Déposer une candidature</button>
+</div>
+<div class="card">
+<h2>Notre équipe</h2>
+<p>15 grades • 3 places maximum par grade</p>
+<button onclick="showPage('staff')">Voir la hiérarchie</button>
+</div>
+</section>
+<section id="staff" class="page">
+<h2>🏆 Hiérarchie officielle</h2>
+<p><small>Les membres de chaque grade seront affichés ici après connexion à la base de données.</small></p>
+<div id="ranks"></div>
+</section>
+<section id="apply" class="page">
+<div class="card">
+<h2>📝 Rejoindre le staff</h2>
+<p>Tu souhaites rejoindre CHILL RP ? Présente ta candidature.</p>
+<form id="application">
+<label>Pseudo Roblox</label>
+<input id="roblox" required maxlength="30" placeholder="Ton pseudo Roblox">
+<label>Âge</label>
+<input id="age" required type="number" min="13" max="99" placeholder="Ton âge">
+<label>Pourquoi veux-tu rejoindre le staff ?</label>
+<textarea id="reason" required maxlength="1000" placeholder="Présente tes motivations..."></textarea>
+<label>Expérience dans le staff</label>
+<textarea id="experience" maxlength="1000" placeholder="Tes expériences éventuelles..."></textarea>
+<button type="submit">Envoyer ma candidature</button>
+</form>
+<p id="result" class="notice"></p>
+</div>
+</section>
+</main>
+<footer>CHILL RP © 2026 • Emergency Hamburg</footer>
+<script>
+const roles=[
+"Fondateur",
+"Fondateur adjoint",
+"CO Fondateur",
+"Secrétaire fonda",
+"Superviseur",
+"Superviseur adjoint",
+"Responsable global",
+"Assistant responsable global",
+"Responsable staff",
+"Assistant responsable staff",
+"Modérateur senior",
+"Super modérateur",
+"Modérateur",
+"Modérateur test",
+"Helper"
+];
+const icons=["👑","💎","⭐","📜","🛡️","🔰","🌐","🔷","⚙️","🔧","🏅","🔨","🛠️","🔰","🆘"];
+document.getElementById("ranks").innerHTML=roles.map((role,i)=>`
+<div class="card rank">
+<span style="font-size:25px">${icons[i]}</span>
+<div><div class="name">${i+1}. ${role}</div>
+<small>Maximum 3 membres</small></div>
+</div>`).join("");
+function showPage(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+window.scrollTo(0,0);
+}
+document.getElementById("application").addEventListener("submit",e=>{
+e.preventDefault();
+document.getElementById("result").textContent=
+"Merci ! Le formulaire est prêt, mais l'envoi réel des candidatures sera activé après la connexion à la base de données.";
+});
+</script>
+</body>
+</html>
